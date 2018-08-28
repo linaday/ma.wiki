@@ -1,0 +1,11 @@
+indices0=np.where(v[1]==0)[0]
+indices1=np.zeros(len(indices))
+indices1[1:]=indices0[:-1]+1
+
+print indices1
+print Indices
+
+import matplotlib.pyplot as plt
+#plt.plot([1,2,3],[9,15,18], color='darkgreen',linewidth=2)
+#plt.show()
+# smooth

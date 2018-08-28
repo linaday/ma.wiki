@@ -1,0 +1,33 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Mar 02 14:12:30 2018
+
+@author: qxu0451
+"""
+
+import mdfreader
+import matplotlib.pyplot as plt
+import numpy as np
+
+fileName = '2018-08-08_KW32_V606082_N63B44T3_G15_AWD_US_AT_S18A-18-07-535-NL_Fokus_EM_09.mf4'    
+
+def get_Signal(signalName, fileName):
+    raw_data = mdfreader.mdf(fileName=fileName,
+                             channelList=[signalName],
+                             convertAfterRead=True)
+    data = raw_data[signalName]['data']
+    time = raw_data[raw_data[signalName]['master']]['data']
+    #return TimeSeries(data, time)
+    return np.asarray([time,data])
+
+a = get_Signal('Acfzgl', fileName)
+#plt.plot(a[0,:1000],a[1,:1000
+v = get_Signal('VehV_v', fileName)
+plt.plot(v[0,-5000:-1],v[1,-5000:-1])
+#legend(['v'])
+plt.xlabel( 'Zeit s' )
+plt.ylabel('Geschwindigkeit(km/h)', fontsize='large')
+plt.title('v-t Profil')
+ped= get_Signal('wped100_w', fileName)
+#plt.plot(ped[0,...],ped[1,...])
+plt.show()

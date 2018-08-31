@@ -1,11 +1,116 @@
+
+# coding: utf-8
+
+# ### import data 
+# 
+
+# In[1]:
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+#time	VehV_v	VehV_a	wped100_w	Acfzgl
+data = np.loadtxt('emanuel1.txt')
+
+
+# In[ ]:
+
+t_start=0
+t_end=-1
+#plt.plot(data[t_start:t_end,0],0.1*data[t_start:t_end,3])
+#plt.plot(data[t_start:t_end,0],0.1*data[t_start:t_end,1])
+#plt.show()
+
+
+# ### Beschleunigung ableiten aus Geschwindigkeit 
+
+# In[ ]:
+
 v0=np.zeros(len(data[:,0]))
 v0[:-1]=data[1:,1]
 v=data[:,1]
 a=(v0-v)*10/3.6
+#plt.plot(data[t_start:t_end,0],a[t_start:t_end])
+#plt.show()
+
+
+# ### Sequenzen: Anfang und Ende Punkte finden
+
+# In[ ]:
 
 indices=np.where(v==0)[0]
 vergleich=indices.copy()
 vergleich[1:]=indices[1:]-indices[0:-1]
 in_vergleich=vergleich<>1
 id_start=indices[in_vergleich]
+num_seq=len(id_start)-1
 print id_start
+
+
+# ### Bewertungsparameter von Sequenzen
+
+# In[32]:
+
+v=data[:,1]
+
+class Sequenz(object):
+    def __init__(self, v_t):
+        self.v_t = v_t
+        self.dauer=len(self.v_t)*0.1
+        self.v_mean=self.v_t.mean()
+        self.a_t=self.get_a_t()
+        self.a_pos=self.a_t[np.where(self.a_t>0)[0]].mean()
+        self.a_neg=self.a_t[np.where(self.a_t<0)[0]].mean()
+        self.a_abs=abs(self.a_t).mean()
+        self.B_V_Wechsel=len(self.a_t[np.where(self.a_t==0)[0]])-len(self.v_t[np.where(self.v_t==0)[0]])
+        self.SKSBV=self.get_SKSBV()
+        self.Stop=len(self.SKSBV[np.where(self.SKSBV==1)[0]])*0.1/self.dauer
+        self.Kons=len(self.SKSBV[np.where(self.SKSBV==2)[0]])*0.1/self.dauer
+        self.Schleich=len(self.SKSBV[np.where(self.SKSBV==3)[0]])*0.1/self.dauer
+        self.Beschl=len(self.SKSBV[np.where(self.SKSBV==4)[0]])*0.1/self.dauer
+        self.Verz=len(self.SKSBV[np.where(self.SKSBV==5)[0]])*0.1/self.dauer
+    def get_a_t(self):
+        v0=np.zeros(len(self.v_t))
+        v0[:-1]=self.v_t[1:]
+        a_t=(v0-self.v_t)*10/3.6
+        return a_t    
+    def get_SKSBV(self):
+        SKSBV=np.zeros(len(self.v_t))
+        SKSBV[np.where(self.v_t==0)]=1
+        SKSBV[np.where((self.a_t>-0.1)*(self.a_t<0.1)*(self.v_t>5))]=2
+        SKSBV[np.where((self.a_t>-0.1)*(self.a_t<0.1)*(self.v_t<5)*(self.v_t>0))]=3
+        SKSBV[np.where(self.a_t>0.1)]=4
+        SKSBV[np.where(self.a_t<-0.1)]=5
+        return SKSBV
+seq1=Sequenz(v[0:163])
+#seq1.Stop,seq1.Kons,seql.Schleich,seq1.Beschl,seql.Verz]
+seq1.SKSBV
+
+
+# In[ ]:
+
+
+
+
+# In[ ]:
+
+for n in range(num_seq)
+    v_seq=v[id_start[n],id_start[n+1]].mean()
+    a_pos=
+
+
+# In[22]:
+
+a=np.array([-0.5,0,-0.2,0,-1])
+b=a<0
+#c=np.where(a>-1 and a<0)[0]
+#c=a[np.where(a==0 b==0)[0]]
+c=a>-1
+d=b*c
+d
+
+
+# In[ ]:
+
+
+

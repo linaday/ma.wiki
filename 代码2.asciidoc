@@ -4,41 +4,47 @@
 # ### import data 
 # 
 
-# In[1]:
+# In[2]:
 
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy as sp
 import matplotlib as mpl
-#time	VehV_v	VehV_a	wped100_w	Acfzgl
-data = np.loadtxt('emanuel1.txt')
+v = np.load('data/v.npy')
+ped = np.load('data/ped.npy')
+nEng = np.load('data/nEng.npy')
 
-
+t_start=0
+t_end=-1
+plt.plot(range(len(v)),v)
+#plt.plot(t[t_start:t_end],0.05*nEng[t_start:t_end])
+plt.show()
+#range(len(v))
 # In[ ]:
 
-#t_start=0
-#t_end=-1
-#plt.plot(data[t_start:t_end,0],0.1*data[t_start:t_end,3])
-#plt.plot(data[t_start:t_end,0],0.1*data[t_start:t_end,1])
-#plt.show()
-
-
-# ### Beschleunigung ableiten aus Geschwindigkeit 
-# Speed Acceleration Probability Distribution
-
-# In[2]:
-
-v0=np.zeros(len(data[:,0]))
-v0[:-1]=data[1:,1]
-v=data[:,1]
+v0=np.zeros(len(v))
+v0[:-1]=v[1:]
 a=(v0-v)*10/3.6
-#plt.plot(data[t_start:t_end,0],a[t_start:t_end])
-#plt.show()
+hist0, xbins, ybins = np.histogram2d(a,v,[16,40],[[-8,8],[0,200]])
+#plt.plot(t[t_start:t_end],a[t_start:t_end])
+hist=np.log10(hist0+1)
+plt.xlabel('Geschwindigkeit km/h')
+plt.ylabel('Beschleunigung m/s^2')
+plt.title('Speed Acceleration Probability Distribution: log(SAPD)')
+plt.imshow(hist, interpolation='nearest')
+plt.colorbar()
+
+#显示范围为-8至8，每2显示一刻度
+plt.xticks( np.arange(3,39,4) ,np.arange(20, 200, 20))
+plt.yticks( np.arange(0,16,2) ,np.arange(-8, 8, 2))
+#plt.xticks(fontsize=20)
+plt.savefig('SAPD.png')
+plt.show()
 
 
 # ### Sequenzen: Anfang und Ende Punkte finden
 
-# In[3]:
+# In[ ]:
 
 indices=np.where(v==0)[0]
 vergleich=indices.copy()
@@ -53,9 +59,7 @@ print id_start
 # Bewertungsparameter für Repräsentativität jeden Sequenz.
 # Eigenschaftsparameter für Rekonstruktion eines Sequenzes.
 
-# In[4]:
-
-v=data[:,1]
+# In[ ]:
 
 class Sequenz(object):
     def __init__(self, v_t):
@@ -73,6 +77,7 @@ class Sequenz(object):
         self.Schleich=len(self.SKSBV[np.where(self.SKSBV==3)[0]])*0.1/self.dauer
         self.Beschl=len(self.SKSBV[np.where(self.SKSBV==4)[0]])*0.1/self.dauer
         self.Verz=len(self.SKSBV[np.where(self.SKSBV==5)[0]])*0.1/self.dauer
+        self.instadt=self.v_mean<50
     def get_a_t(self):
         v0=np.zeros(len(self.v_t))
         v0[:-1]=self.v_t[1:]
@@ -88,78 +93,115 @@ class Sequenz(object):
         return SKSBV
     def get_Reihfolge(self):
         pass
-seq1=Sequenz(v[0:163])
+#seq1=Sequenz(v[0:163])
 #seq1.Stop,seq1.Kons,seql.Schleich,seq1.Beschl,seql.Verz]
-seq1.v_mean
+#seq1.instadt
 
 
 # #### Setzen Referenz für Bewertung
 
-# In[8]:
+# In[ ]:
 
-ref_dauer=0
-ref_v_mean=0
-ref_a_pos=0
-ref_a_neg=0
-ref_a_abs=0
-ref_B_V_Wechsel=0
-ref_Stop=0
-ref_Kons=0
-ref_Schleich=0
-ref_Beschl=0
-ref_Verz=0
-gewicht=0
+ref_dauer=np.zeros(num_seq)
+ref_v_mean=np.zeros(num_seq)
+ref_a_pos=np.zeros(num_seq)
+ref_a_neg=np.zeros(num_seq)
+ref_a_abs=np.zeros(num_seq)
+ref_B_V_Wechsel=np.zeros(num_seq)
+ref_Stop=np.ones(num_seq)
+ref_Kons=np.ones(num_seq)
+ref_Schleich=np.ones(num_seq)
+ref_Beschl=np.ones(num_seq)
+ref_Verz=np.ones(num_seq)
+#ref=[ref_dauer,ref_v_mean,ref_a_pos,ref_a_neg,ref_a_abs,ref_B_V_Wechsel,ref_Stop,ref_Kons,ref_Schleich,ref_Besch,ref_Verz]
 for n in range(num_seq):
     seq=Sequenz(v[id_start[n]:(id_start[n+1]-1)])
-    ref_dauer=(ref_dauer*gewicht+seq.dauer)/(gewicht+1)
-    ref_v_mean=(ref_v_mean*gewicht+seq.v_mean)/(gewicht+1)
-    ref_a_pos=(ref_a_pos*gewicht+seq.a_pos)/(gewicht+1)
-    ref_a_neg=(ref_a_neg*gewicht+seq.a_neg)/(gewicht+1)
-    ref_a_abs=(ref_a_abs*gewicht+seq.a_abs)/(gewicht+1)
-    ref_B_V_Wechsel=(ref_B_V_Wechsel*gewicht+seq.B_V_Wechsel)/(gewicht+1)
-    ref_Stop=(ref_Stop*gewicht+seq.Stop)/(gewicht+1)
-    ref_Kons=(ref_Kons*gewicht+seq.Kons)/(gewicht+1)
-    ref_Schleich=(ref_Schleich*gewicht+seq.Schleich)/(gewicht+1)
-    ref_Beschl=(ref_Beschl*gewicht+seq.Beschl)/(gewicht+1)
-    ref_Verz=(ref_Verz*gewicht+seq.Verz)/(gewicht+1)
-    gewicht=gewicht+1
-ref_Stop
-
-
-# ### Bewertung Funktion definieren
-
-# In[13]:
-
-def bewerten(seq):
-    Wert1=abs(ref_dauer-seq.dauer)/ref_dauer*100
-    Wert2=abs(ref_v_mean-seq.v_mean)/ref_v_mean*100
-    Wert3=abs(ref_a_pos-seq.a_pos)/ref_a_pos*100
-    Wert4=abs(ref_a_neg-seq.a_neg)/ref_a_neg*100
-    Wert5=abs(ref_a_abs-seq.a_abs)/ref_a_abs*100
-    Wert6=abs(ref_B_V_Wechsel-seq.B_V_Wechsel)/ref_B_V_Wechsel*100
-    Wert7=abs(ref_Stop-seq.Stop)/ref_Stop*100
-    Wert8=abs(ref_Kons-seq.Kons)/ref_Kons*100
-    Wert9=abs(ref_Schleich-seq.Schleich)/ref_Schleich*100
-    Wert10=abs(ref_Beschl-seq.Beschl)/ref_Beschl*100
-    Wert11=abs(ref_Verz-seq.Verz)/ref_Verz*100
-    bewertung=(Wert1+Wert2+Wert3+Wert4+Wert5+Wert6+Wert7+Wert8+Wert9+Wert10+Wert11)/11
-    return bewertung
-a=np.zeros(num_seq)
-for n in range(num_seq):
-    seq=Sequenz(v[id_start[n]:(id_start[n+1]-1)])
-    a[n]=bewerten(seq)
-a
+    ref_dauer[n]=seq.dauer
+    ref_v_mean[n]=seq.v_mean
+    ref_a_pos[n]=seq.a_pos
+    ref_a_neg[n]=seq.a_neg
+    ref_a_abs[n]=seq.a_abs
+    ref_B_V_Wechsel[n]=seq.B_V_Wechsel
+    ref_Stop[n]=seq.Stop
+    ref_Kons[n]=seq.Kons
+    ref_Schleich[n]=seq.Schleich
+    ref_Beschl[n]=seq.Beschl
+    ref_Verz[n]=seq.Verz
+'''
+h = plt.hist(ref_dauer, normed=True, bins=100)
+plt.xlabel('Dauer von Microscrip (s)')
+plt.ylabel('Histogram')
+plt.title('Histogram: Dauer von Microscrip')
+plt.grid(True)
+plt.show()
+'''
+ref_v_mean
 
 
 # In[ ]:
 
-a=np.array([-0.5,0,-0.2,0,-1])
-b=a<0
-#c=np.where(a>-1 and a<0)[0]
-#c=a[np.where(a==0 b==0)[0]]
-c=a>-1
-d=b*c
-d
+h = plt.hist(ref_v_mean, normed=True, bins=100)
+plt.xlabel('v_mean von Microscrip (m/s)')
+plt.ylabel('Histogram')
+plt.title('Histogram: v_mean von Microscrip')
+#plt.text(60, .025, r'$\mu=100,\ \sigma=15$')
+#plt.axis([40, 160, 0, 0.03])
+plt.grid(True)
+plt.show()
+ref_v_mean
+
+
+# In[ ]:
+
+plt.scatter(ref_v_mean, ref_dauer, c='b', marker='o', s=5)
+plt.show()
+
+
+# ### Bewertung Funktion definieren
+
+# In[ ]:
+
+def bewerten(seq,mask):
+    Wert1=abs((ref_dauer[mask].mean()-seq.dauer)/ref_dauer[mask].std()*100)
+    Wert2=abs((ref_v_mean[mask].mean()-seq.v_mean)/ref_v_mean[mask].std()*100)
+    Wert3=abs((ref_a_pos[mask].mean()-seq.a_pos)/ref_a_pos[mask].std()*100)
+    Wert4=abs((ref_a_neg[mask].mean()-seq.a_neg)/ref_a_neg[mask].std()*100)
+    Wert5=abs((ref_a_abs[mask].mean()-seq.a_abs)/ref_a_abs[mask].std()*100)
+    Wert6=abs(ref_B_V_Wechsel[mask].mean()-seq.B_V_Wechsel/ref_B_V_Wechsel[mask].std()*100)
+    Wert7=abs(ref_Stop[mask].mean()-seq.Stop/ref_Stop[mask].std()*100)
+    Wert8=abs(ref_Kons[mask].mean()-seq.Kons/ref_Kons[mask].std()*100)
+    Wert9=abs(ref_Schleich[mask].mean()-seq.Schleich/ref_Schleich[mask].std()*100)
+    Wert10=abs(ref_Beschl[mask].mean()-seq.Beschl/ref_Beschl[mask].std()*100)
+    Wert11=abs(ref_Verz[mask].mean()-seq.Verz/ref_Verz[mask].std()*100)
+    bewertung=(Wert2+Wert3+Wert4+Wert5+Wert6+Wert7+Wert8+Wert9+Wert10+Wert11)/11
+    return bewertung
+bewert=np.zeros(num_seq)
+for n in range(num_seq):
+    seq=Sequenz(v[id_start[n]:(id_start[n+1]-1)])
+    if seq.instadt==True:
+        mask=np.where(ref_v_mean<30)
+    else:
+        mask=np.where(ref_v_mean>=30)
+    bewert[n]=bewerten(seq,mask)
+#ref_Beschl[np.where(ref_v_mean>=40)].max()
+np.where(ref_v_mean<40)
+
+
+# In[ ]:
+
+np.save('v.npy', v)
+
+
+# In[ ]:
+
+import numpy as np
+heights = np.array([1.46, 1.79, 2.01, 1.75, 1.56, 1.69, 1.88, 1.76, 1.88, 1.78])
+np.log10(0.001)
+
+
+# In[ ]:
+
+
 
 
 # In[ ]:

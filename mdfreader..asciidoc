@@ -1,0 +1,39 @@
+
+# coding: utf-8
+
+# In[ ]:
+
+import numpy as np
+import mdfreader as mr
+
+#fileName = '2018-08-08_KW32_V606082_N63B44T3_G15_AWD_US_AT_S18A-18-07-535-NL_Fokus_EM_09.mf4'    
+#fileName = '5big.mf4'
+fileNameList = ['5.mf4','11.mf4','8.mf4','12.mf4','29.mf4','30.mf4','32.mf4','33.mf4','35.mf4','38.mf4','39.mf4','a.mf4','b.mf4','c.mf4','d.mf4','e.mf4','f.mf4','g.mf4','h.mf4','i.mf4']
+signalName=['wped100_w','VehV_v','Epm_nEngLRes']
+v=np.array([])
+ped=np.array([])
+nEng=np.array([])
+#v = np.load('data/v.npy')
+#ped = np.load('data/ped.npy')
+#nEng = np.load('data/nEng.npy')
+for n in range(len(fileNameList)):
+    raw_data = mr.mdf(fileName='data/'+fileNameList[n],channelList=signalName,convertAfterRead=True)
+    v = np.concatenate((v,raw_data['VehV_v']['data']))
+    ped=np.concatenate((ped,raw_data['wped100_w']['data']))
+    nEng=np.concatenate((nEng,raw_data['Epm_nEngLRes']['data']))
+    #t=raw_data[raw_data['VehV_v']['master']]['data']
+   
+print len(v)
+
+
+# In[ ]:
+
+np.save('data/v.npy', v)
+np.save('data/ped.npy', ped)
+np.save('data/nEng.npy', nEng)
+
+
+# In[ ]:
+
+
+
